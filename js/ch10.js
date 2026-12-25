@@ -1,0 +1,33 @@
+// 馬可福音第十章：從起初；抱著小孩子；還缺少一件；服事人；巴底買
+import { Actor, at, bg, holding, play, thing } from './gospel.js';
+import { after, board, come, crowd, cure, dim, face, gleam, go, jesusAt, named, off, one, petal, pic, pos, put, ray, rayUpon, scene, shine, sky, tone, twelve } from './playbook.js';
+import { indoors, river, road, town } from './stages.js';
+
+const fromTheBeginning = scene(
+  { goal: '走到約旦河外', set: () => { river('morning'); const people = crowd([2, 5], 0, { z: -2 }); return { jesus: jesusAt(4), people, critics: ['法利賽人', '年輕的法利賽人'].map((name, i) => put(name, 6.6 + i * 1.3, { left: true })) }; },
+    tell: s => [[1, 5, { '眾人又聚集到他那裡': [named(s.jesus), 'step'], '人休妻可以不可以': [named(s.critics[0]), 'low'], '摩西許人寫了休書': [pic('scroll', 1.6, 3), 'scribble'], '心硬': [pic('heart', 1.7, 3), 'thud'] }], [6, 9, { '從起初創造的時候': [sky('glory', 2), 'light', 'harp'], '造人是造男造女': [pic(['human:father:down:clay', 'human:mother:down:rose'], 1.8, 5), 'flute'], '二人成為一體': [pic('heart', 1.6), 'heart'], '人不可分開': [board('　神配合的，人不可分開', { small: true }), 'horn'] }]] },
+  { set: () => { indoors(0.9); return { jesus: jesusAt(3.4), men: twelve([4, 7], 5, { left: true }) }; },
+    tell: s => [[10, 12, { '門徒就問他': [face(s.men, 'side', true), 'breath'], '耶穌對他們說': named(s.jesus), '犯姦淫': 'low' }, 2]] });
+
+const heldTheChildren = scene(
+  { goal: '走到大人和小孩旁邊', set: () => { town('morning', 'north', { mood: 'rest' }); const jesus = jesusAt(3, { face: 'side' }), men = twelve([2, 3], 4.4, { z: -1.9 }), kids = ['小孩子', '女孩', '小孩子', '女孩', '小孩子'].slice(0, at(3, 5)).map((name, i) => put(name, 7 + i * at(0.8, 0.8), { z: -0.7 - i % 2 * 0.5, left: true, label: '', scale: 0.7, garb: ['sky', 'rose', 'sun', 'lilac', 'moss'][i] })), mothers = [put('母親', 9.6, { left: true, label: '', z: -1.8 }), put('馬利亞', 10.6, { left: true, label: '', z: -2.2 })]; return { jesus, men, kids, mothers }; },
+    tell: s => [[13, 16, { '有人帶著小孩子來': [go(s.kids, 6, { gap: 0.7 }), 'step', 'flute'], '門徒便責備': [face(s.men, 'side'), 'low'], '就惱怒': [face(s.jesus, 'up'), 'drum'], '讓小孩子到我這裡來': [board('讓小孩子到我這裡來', { small: true }), go(s.men, 5.8, { z: -2.8 }), go(s.kids, 3.9, { z: -0.6, gap: 0.62 }), 'step', 'light'], '神國的，正是這樣的人': 'chime', '抱著小孩子': [face(s.jesus, 'down'), one(s.kids, 0.4, kid => () => { gleam(kid, '#ffe8b0', 12, 1)(); kid.face('up'); play('pop'); }), rayUpon(s.jesus, 0.7), petal(40), 'heart', 'harp'] }]] });
+
+const oneThingLacking = scene(
+  { goal: '走在路上', set: () => { road('gold', 'judea'); const rich = put('少年人', 9, { left: true, speed: 4, label: '一個人' }); return { jesus: jesusAt(4), rich, men: twelve([2, 4], -0.6) }; },
+    tell: s => [[17, 20, { '跑來': [named(s.rich), come(s.rich, s.jesus), 'step'], '良善的夫子': named(s.jesus), '誡命你是曉得的': [pic(['slab', 'slab'], 1.8), 'horn'], '從小都遵守了': [face(s.rich, 'up'), 'breath'] }], [21, 22, { '就愛他': [shine(s.jesus), 'heart'], '你還缺少一件': [board('你還缺少一件'), 'low'], '分給窮人': [pic(['goldchest', 'talentbag', 'goldheap:3'], 1.4), 'clang'], '憂憂愁愁地走了': [face(s.rich, 'glum'), after(0.8, off(s.rich, 1, 1.2)), dim(0.72, 0.7), tone('grief'), 'low'] }]] },
+  { set: () => { road('dusk', 'judea'); const camel = new Actor('beast:camel', pos(8.4), -1.4, { scale: 0.9, anim: true }); camel.flip = true; const pin = new Actor('needle', pos(6), -1.6, { scale: at(0.8, 0.9) }); return { camel, pin, jesus: jesusAt(3), men: twelve([2, 5], -1.2, { spacing: at(0.95, 0.8) }) }; },
+    tell: s => [[23, 27, { '周圍一看': named(s.jesus), '何等地難': 'low', '駱駝穿過針的眼': [gleam({ p: { x: pos(6), y: 2.6, z: -1.4 } }, '#ffe2a0', 14, 0.4), 'step', 'breath'], '門徒就分外希奇': face(s.men, 'pray'), '　神凡事都能': [ray(6, 0.8), board('在　神凡事都能'), sky('gold', 2), 'light', 'harp'] }], [28, 31, { '撇下所有的跟從你': [() => s.men[0].named(2), 'breath'], '得百倍': [pic(['boxhouse', 'wheat:3', 'boxhouse'], 1.5), 'chime'], '在前的，將要在後': [board('在後的，將要在前', { small: true }), 'horn'] }]] });
+
+const cameToServe = scene(
+  { goal: '走在上耶路撒冷的路上', set: () => { road('ember', 'ridge', { mood: 'hold' }); return { jesus: jesusAt(8.4, { speed: 0.9 }), men: twelve([5, 11], -0.4, { spacing: at(0.95, 0.78) }) }; },
+    tell: s => [[32, 34, { '在前頭走': [named(s.jesus), go(s.jesus, 9.6), 'step', 'drum'], '跟從的人也害怕': [face(s.men, 'glum'), 'low'], '定他死罪': 'low', '戲弄他': [dim(0.6, 0.5), pic('cross', 2.2, 3), tone('grief')], '過了三天': [ray(9, 0.7), dim(1, 1), 'light'] }]] },
+  { set: () => { road('gold', 'judea'); const jesus = jesusAt(4.2, { left: false }), sons = ['雅各', '約翰'].map((name, i) => put(name, 5.8 + i * 1.1, { left: true })), others = twelve([3, 8], 8.2, { names: ['彼得', '安得烈', '腓力', '多馬', '馬太', '達太', '巴多羅買', '猶大'], left: true, spacing: at(0.8, 0.72) }); return { jesus, sons, others }; },
+    tell: s => [[35, 40, { '西庇太的兒子': [named(s.sons), 'step'], '一個坐在你右邊': [pic(['throne', 'throne', 'throne'], 1.5), 'low'], '我所喝的杯': [pic('winecup', 1.6), 'breath'], '我們能': 'drum', '為誰預備的': face(s.sons, 'down', true) }], [41, 45, { '就惱怒雅各': [face(s.others, 'up'), 'low'], '有大臣操權管束': [pic(['crown', 'judgementseat'], 1.6), 'drum'], '必作你們的用人': [pic(['bronzebasin', 'robe'], 1.5), 'splash'], '乃是要服事人': [board('不是要受人的服事，乃是要服事人', { small: true, seconds: 5 }), rayUpon(s.jesus, 0.8), face([...s.sons, ...s.others], 'bow'), 'heart', 'light', 'harp'] }]] });
+
+const bartimaeus = scene(
+  { goal: '走到耶利哥的城外', set: () => { road('gold', 'jordan', { tree: 'tree:palm:2' }); thing('sleepmat', pos(8.6), -1, { scale: 0.6 }); const blind = put('巴底買', 8.6, { left: true, face: 'sit' }), people = crowd([4, 10], -1.4, { z: -1.9, spacing: at(1, 0.95), speed: 1.4 }), jesus = jesusAt(1.6, { speed: 1 }); blind.cloak = holding(blind, 'mantle', { dx: 0, dy: 0.2, scale: 0.4 }); return { jesus, blind, people }; },
+    tell: s => [[46, 48, { '到了耶利哥': [named(s.jesus), go(s.jesus, 4.4), () => s.people.forEach(man => bg(man.go(man.p.x + 2, man.p.z))), 'step', 'drum'], '一個討飯的瞎子': [named(s.blind), 'low'], '可憐我吧': [face(s.blind, 'pray'), 'breath'], '不許他作聲': [face(s.people, 'side'), 'low'], '越發大聲喊著': [face(s.blind, 'pray'), gleam(s.blind, '#ffe2a0', 16, 1.8), 'horn'] }],
+      [49, 52, { '就站住': [face(s.jesus, 'side'), tone('still'), 'breath'], '叫過他來': shine(s.jesus), '丟下衣服': [() => { s.blind.cloak.drop?.(); s.blind.face('up'); }, come(s.blind, s.jesus, 'up'), 'step', 'wind'], '要我為你做甚麼': [board('要我為你做甚麼？'), 'harp'], '我要能看見': 'breath', '你的信救了你': [shine(s.jesus, 1.6), 'light'], '立刻看見了': [cure(s.blind, '看見了的人', 'pray'), sky('glory', 2), tone('light'), 'chime', 'horn'], '跟隨耶穌': [after(0.6, go(s.jesus, 13), go(s.blind, 11.4)), () => s.people.forEach(man => bg(man.go(man.p.x + 10, man.p.z))), 'step', 'flute'] }]] });
+
+export const SCENES = [fromTheBeginning, heldTheChildren, oneThingLacking, cameToServe, bartimaeus];

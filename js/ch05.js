@@ -1,0 +1,29 @@
+// 馬可福音第五章：墳塋裡的人；穿上衣服；摸他的衣裳；閨女，起來
+import { Beast, at, bg, boatAt, later, lieDown, play, reachOut, shadowAt, sparkle, thing } from './gospel.js';
+import { after, board, come, crowd, cry, cure, dim, face, gleam, go, jesusAt, leave, named, pic, pos, put, rayUpon, scene, shake, shine, shiver, tone, twelve } from './playbook.js';
+import { indoors, shore, town } from './stages.js';
+
+const amongTombs = scene(
+  { goal: '走到海那邊的墳塋', set: () => { shore('storm', { boats: [at(6.4, 4.4)], mood: 'hold' }); [6.6, 9.6].forEach(k => thing('tomb', pos(k), -1.5, { scale: 0.66 })); const jesus = jesusAt(2.4), man = put('被鬼附的', 9.4, { left: true, face: 'glum', speed: 4 }), chain = thing('fetters', pos(7.8), -0.8, { scale: 0.7 }); return { jesus, man, chain, shadow: shadowAt(pos(9.4), { strength: 0.8 }) }; },
+    tell: s => [[1, 5, { '到海那邊': [named(s.jesus), 'splash'], '從墳塋裡出來': [named(s.man), 'low'], '沒有人能捆住他': [pic('fetters', 1.6, 3), 'clang'], '鐵鍊竟被他掙斷了': [shake(0.14, 1), 'crack', gleam(s.chain, '#d8e4f4', 14, 0.4)], '晝夜常在墳塋裡': ['wind', dim(0.7, 0.6)] }],
+      [6, 9, { '就跑過去拜他': [come(s.man, s.jesus, 'bow', 2), () => s.shadow.move(pos(2.4) + 2, 1.2), 'step'], '至高　神的兒子': [shake(0.08, 1), 'rumble'], '從這人身上出來吧': [shine(s.jesus, 1.4), 'horn'], '我名叫『群』': [() => s.shadow.to(1.6, 1), board('我名叫『群』', { tone: 'stone' }), 'thunder'] }]] },
+  { set: () => { shore('storm', { boats: [], mood: 'hold' }); thing('crag', pos(9.4), -3.4, { scale: 0.7 }); const herd = Array.from({ length: at(6, 12) }, (_, i) => new Beast('pig', pos(5.2) + i * at(0.7, 0.72), -0.8 - i % 3 * 0.35, { s: 0.7, sp: 5 })); return { herd, jesus: jesusAt(2), man: put('被鬼附的', 3.8, { left: true, face: 'bow', label: '' }) }; },
+    tell: s => [[10, 13, { '一大群豬吃食': ['breath'], '附著豬去': [() => { const shadow = shadowAt(pos(3.8), { strength: 1 }); shadow.move(pos(7), 1.4); later(1.5, () => shadow.to(0, 1)); }, 'wind'], '耶穌准了他們': shine(s.jesus), '闖下山崖': [() => s.herd.forEach((pig, i) => later(i * 0.1, () => bg(pig.go(pos(10.4) + i * 0.2, -5.4).then(() => { play('splash'); pig.a.remove(); })))), shake(0.14, 2), 'rumble', 'splash'], '投在海裡': 'splash' }]] });
+
+const clothedAndSeated = scene(
+  { goal: '城裡的人出來看', set: () => { shore('gold', { boats: [] }); const boat = boatAt(pos(0.4), { crew: [['彼得', -1], ['約翰', 1.2]] }), jesus = jesusAt(3.2, { face: 'sit' }), man = put('看見了的人', 5, { left: true, face: 'sit', label: '從前被鬼附的' }), people = crowd([3, 8], 7, { spacing: at(0.95, 1) }); people.look('side', true); return { boat, jesus, man, people }; },
+    tell: s => [[14, 17, { '去告訴城裡': ['step', 'drum'], '坐著，穿上衣服': [named(s.man), rayUpon(s.man, 0.6), 'light', 'harp'], '他們就害怕': [shiver(s.people), 'low'], '離開他們的境界': [face(s.people, 'down'), 'breath'] }], [18, 20, { '耶穌上船的時候': [face(s.man, 'bow', true), 'splash'], '你回家去': [shine(s.jesus), board('你回家去，告訴你的親屬', { small: true }), 'chime'], '在低加坡里傳揚': [go(s.man, 13, {}), 'flute', 'drum'], '眾人就都希奇': [face(s.people, 'pray'), 'horn'] }]] });
+
+const touchedHisCloak = scene(
+  { goal: '走進擁擠的人群', set: () => { town('gold', 'lake'); const jesus = jesusAt(5, { speed: 1 }), jairus = put('睚魯', 7.4, { left: true }), people = crowd([4, 12], 1.4, { spacing: at(1.1, 0.9), z: -1.5, speed: 1.2 }), woman = put('患血漏的女人', -0.6, { z: -0.4, face: 'glum', label: '女人' }); return { jesus, jairus, people, woman }; },
+    tell: s => [[21, 24, { '名叫睚魯': [named(s.jairus), 'step'], '俯伏在他腳前': [come(s.jairus, s.jesus), 'low'], '我的小女兒快要死了': [cry(s.jairus), 'breath'], '人跟隨擁擠他': [() => s.people.forEach(man => bg(man.go(man.p.x + 0.6, man.p.z))), 'step', 'drum'] }],
+      [25, 29, { '患了十二年的血漏': [named(s.woman), 'low'], '花盡了她所有的': [pic('talentbag', 1.2, 2.6), 'clang'], '雜在眾人中間': [go(s.woman, 3.2, { z: -0.3 }), 'step'], '我只摸他的衣裳': [face(s.woman, 'bow'), 'breath', tone('still')], '血漏的源頭立刻乾了': [cure(s.woman, null, 'down'), shine(s.jesus, 1.6), 'light', 'harp'] }],
+      [30, 34, { '有能力從自己身上出去': [face(s.jesus, 'side', true), 'chime'], '誰摸我的衣裳': [named(s.jesus), face(s.people, 'side')], '周圍觀看': face(s.jesus, 'down'), '恐懼戰兢': [shiver(s.woman), after(0.8, face(s.woman, 'bow')), 'breath'], '你的信救了你': [board('你的信救了你'), rayUpon(s.woman, 0.8), face(s.woman, 'up'), 'light', 'horn', 'heart'] }]] });
+
+const littleGirl = scene(
+  { goal: '有人從睚魯家裡來', set: () => { town('dusk', 'lake', { mood: 'hold' }); return { jesus: jesusAt(4), jairus: put('睚魯', 5.8, { left: true }), men: twelve(3, 0.4, { names: ['彼得', '雅各', '約翰'] }), messenger: put('僕人', 9.4, { left: true, label: '來的人' }), mourners: crowd([1, 4], 10.6, { hidden: true }) }; },
+    tell: s => [[35, 37, { '你的女兒死了': [named(s.messenger), face(s.jairus, 'glum'), dim(0.66, 0.6), 'low'], '不要怕，只要信': [board('不要怕，只要信', { seconds: 5 }), shine(s.jesus, 1.4), dim(1, 1), 'light', 'harp'], '不許別人跟隨': [face(s.men, 'side'), 'step'] }]] },
+  { set: () => { indoors(0.72, { mood: 'grief' }); const girl = put('女孩', 6, { z: -1.5, label: '' }); lieDown(girl); return { girl, jesus: jesusAt(2.6), parents: [put('睚魯', 8, { left: true, face: 'glum', label: '' }), put('睚魯的妻子', 9, { z: -1.6, left: true, face: 'glum', label: '' })], men: twelve([1, 3], -0.2, { names: ['彼得', '雅各', '約翰'], z: -2.2 }), weepers: [put('老婦人', 3.8, { z: -2.4, face: 'glum', label: '' }), put('使女', 4.8, { z: -2.6, face: 'glum', label: '' })] }; },
+    tell: s => [[38, 40, { '哭泣哀號': [cry(s.weepers[0], 3), 'low'], '是睡著了': [named(s.jesus), 'breath'], '嗤笑耶穌': 'low', '把他們都攆出去': [leave(s.weepers), 'step'] }], [41, 43, { '拉著孩子的手': [go(s.jesus, 4.6), () => reachOut(s.jesus, s.girl), tone('still')], '大利大，古米': [board('大利大，古米'), 'harp'], '我吩咐你起來': [rayUpon(s.girl, 0.9), 'light'], '立時起來走': [() => { s.girl.wake('up'); sparkle(s.girl, '#ffe8b0', 40, 1.2); bg(s.girl.go(pos(7), -1)); }, dim(1.05, 1, 1.4), face(s.parents, 'pray'), tone('light'), 'chime', 'horn'], '給她東西吃': [pic(['bread', 'jar'], 1.4), 'flute'] }]] });
+
+export const SCENES = [amongTombs, clothedAndSeated, touchedHisCloak, littleGirl];

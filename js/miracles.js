@@ -1,0 +1,28 @@
+// 耶穌和跟隨他的人：門徒、天使、醫治的光、試探人的黑影、鴿子
+import { Actor, P as sparks, P2, R, above, bg, carry, glint, later, onUpdate, petals, play, presence, rig, tween } from './kit.js';
+import { cast, heaven, holding, oneByOne, recast, sparkle } from './actors.js';
+import { israelites, tremble, walkTo } from './troupe.js';
+
+export const TWELVE = ['彼得', '安得烈', '雅各', '約翰', '腓力', '巴多羅買', '多馬', '馬太', '亞勒腓的兒子雅各', '達太', '奮銳黨的西門', '猶大'];
+// 耶穌：身上有一點淡淡的光，讓人一眼就看見
+export function lord(x, { glow = 0.12, name = '耶穌', ...options } = {}) { const jesus = cast(name, x, { z: -1, face: 'down', scale: 1.04, ...options }), light = presence(x, jesus.p.z - 0.5, 0.2, 2.4); light.k = glow; onUpdate(() => { light.x = jesus.p.x; }); jesus.light = light; jesus.shine = (peak = 0.9, seconds = 2.4) => { play('light'); bg(light.to(peak, seconds * 0.35).then(() => light.to(glow, seconds * 0.65))); }; return jesus; }
+// 門徒：names 不寫就照次序取 count 個
+export const disciples = (count, startX, { names = TWELVE, spacing = P2() ? 0.95 : 1.05, z = -1.9, face = 'side', flip = false, speed = 3 } = {}) => { const group = names.slice(0, count).map((name, index) => cast(name, startX + index * spacing, { z: z - (index % 2) * 0.5, face, flip, speed })); group.named = (gap = 0.5, seconds = 2) => oneByOne(group, gap, person => { person.named(seconds); sparkle(person, '#ffe2a0', 8, 1.6); }); return group; };
+export const multitude = (count, startX, options = {}) => { const crowd = israelites(count, startX, options); crowd.look = (pose, left) => crowd.forEach(person => person.face(pose, left ?? person.p.x > 10.4)); return crowd; };
+// 走在耶穌後面
+export const followJesus = (group, jesus, { gap = 1.1, first = 1.5 } = {}) => group.forEach((person, index) => { person.ai = () => { const goal = jesus.p.x - first - index * gap; if (Math.abs(goal - person.p.x) > 0.5) { person.to = { x: goal, z: person.p.z }; person.rest = ['side', false]; } }; });
+// 醫治：伸手、亮光，換成好了的樣子
+export function heal(person, after, { pose = 'up', colour = '#ffe8b0', delay = 0.4 } = {}) { play('light'); glint(person.p.x, person.p.y + 1, person.p.z + 0.2, colour, 26); sparks().burst(18, (i, random) => ({ x: person.p.x + (random() - 0.5) * 0.8, y: person.p.y + 0.3, z: person.p.z + 0.3, vy: 1.2 + random() * 1.4, life: 1.8, size: 0.06, color: colour, bright: 1.7 })); later(delay, () => { if (after) recast(person, after); person.wake?.(pose); person.face(pose); play('chime'); }); return person; }
+export const reachOut = (jesus, person) => { jesus.face('side', person.p.x < jesus.p.x); jesus.shine(0.6, 2); const hand = sparks(); hand.burst(14, (i, random) => ({ x: jesus.p.x + (person.p.x - jesus.p.x) * random(), y: 1.6 + random() * 0.4, z: jesus.p.z + 0.4, vy: 0.2, life: 1.2, size: 0.05, color: '#fff0c0', bright: 1.7 })); };
+// 主的使者：站在光裡
+export function angelAt(x, { z = -1.4, hidden = true, face = 'down', size = 1.1 } = {}) { const angel = cast('主的使者', x, { z, face, hidden, scale: size, height: 2.3 }), light = presence(x, z - 0.6, 0.6, 12); light.k = hidden ? 0 : 0.9; onUpdate(() => { light.x = angel.p.x; }); angel.light = light; angel.come = (seconds = 1.4) => { play('light'); play('harp'); bg(light.to(1, seconds)); angel.appear(seconds); glint(x, 1.6, z + 0.3, '#fff6d0', 40); }; angel.depart = (seconds = 1.4) => { play('breath'); bg(light.to(0, seconds)); angel.leave(seconds); }; return angel; }
+// 試探人的、污鬼：不畫樣子，只是一團黑影
+export function shadowAt(x, { z = -1.4, strength = 1, high = 2.2 } = {}) { const shadow = { k: strength, p: { x, y: 0.75, z } }; onUpdate(dt => { if (shadow.k < 0.03) return; for (let i = 0; i < 3; i++) if (R() < dt * 30 * shadow.k) { const angle = R() * 6.28; sparks().emit({ x: shadow.p.x + Math.cos(angle) * 0.7 * shadow.k, y: 0.8 + R() * high, z: shadow.p.z + Math.sin(angle) * 0.4, vx: -Math.sin(angle) * 0.9, vy: 0.4 + R() * 0.5, life: 1.5, size: 0.26, color: ['#120c1c', '#241830', '#382444'][i], bright: 0.3, solid: 0.9 }); } }); shadow.to = (value, seconds = 1.2) => { const from = shadow.k; return bg(tween(seconds, t => { shadow.k = from + (value - from) * t; })); }; shadow.move = (toX, seconds = 2) => { const from = shadow.p.x; return bg(tween(seconds, t => { shadow.p.x = from + (toX - from) * t; })); }; shadow.flee = () => { play('wind'); shadow.move(shadow.p.x + 14, 2.4); return shadow.to(0, 2.6); }; return shadow; }
+export const castOut = (person, after) => { const shadow = shadowAt(person.p.x, { z: person.p.z, strength: 0.9 }); tremble([person], 0.12); play('low'); later(0.7, () => { shadow.flee(); heal(person, after); }); };
+// 像鴿子降下來
+export function doveDescends(target, { from = P2() ? 9 : 7, seconds = 4 } = {}) { const dove = new Actor('sky:dove', target.p.x + 2.4, target.p.z - 0.2, { y: from, anim: true, fps: 9, scale: 1.2, sink: 0, shadow: false }), light = heaven(target.p.x, { z: target.p.z - 0.8, rest: 0.9, width: 0.8 }); onUpdate(dt => { dove.frame(dt); if (R() < dt * 12) sparks().emit({ x: dove.p.x, y: dove.p.y + 0.4, z: dove.p.z, vy: -0.3, life: 1.8, size: 0.05, color: '#ffffff', bright: 1.6 }); }); bg(tween(seconds, t => { dove.p.x = target.p.x + 2.4 * (1 - t) * Math.cos(t * 5); dove.p.y = from + (2.75 - from) * t; })); return { dove, light }; }
+// 揹著十字架、拿著東西走
+export const bearCross = person => { const cross = carry('cross', person, -0.5, 0.5, { scale: 0.34, sink: 0 }); cross.mesh.rotation.z = 0.5; return cross; };
+export const comeNear = (person, jesus, { gap = 1.6, pose = 'bow' } = {}) => { const left = person.p.x < jesus.p.x; return walkTo(person, jesus.p.x + (left ? -gap : gap), jesus.p.z + 0.3).then(() => person.face(pose, !left)); };
+export const kneelAll = (group, pose = 'bow') => group.forEach((person, index) => later(index * 0.07, () => person.face(pose, person.p.x > 10.4)));
+export { above, holding, petals, rig };

@@ -1,0 +1,28 @@
+// 受難和復活的場景，四卷福音書共用：晚餐、客西馬尼、公會、各各他、園子裡的墳墓。
+// 這裡只擺場景；每一卷念到哪裡做什麼，寫在各章的劇本裡
+import { Actor, CENTRE, at, bg, bonfire, cast, councilHall, disciples, fly, gardenTomb, gethsemane, golgotha, holding, later, lieDown, lord, multitude, onUpdate, play, praetorium, sparkle, thing, torchFor, tween, upperRoom } from './gospel.js';
+import { SKY } from './skies.js';
+
+// 樓上的房間：耶穌和門徒圍著桌子。.share(食物) 把餅分給每一個人
+export function lastSupper({ names, mood } = {}) {
+  upperRoom({ centre: CENTRE, ...(mood ? { mood } : {}) }); const jesus = lord(CENTRE, { z: -1.9, face: 'down', glow: 0.3 }), list = names || at(['約翰', '彼得', '雅各', '安得烈', '猶大', '馬太'], ['約翰', '彼得', '雅各', '安得烈', '猶大', '馬太', '腓力', '多馬', '巴多羅買', '達太', '亞勒腓的兒子雅各', '奮銳黨的西門']), men = list.map((name, index) => { const side = index % 2 ? 1 : -1, order = Math.floor(index / 2), person = cast(name, CENTRE + side * (1.15 + order * 1.05), { z: -1.9 + order % 2 * 0.1, face: 'down' }); person.called = name; return person; });
+  const above = art => { const item = new Actor(art, CENTRE, -1.5, { y: 2, scale: 0.6, sink: 0, shadow: false, birth: 0.001 }); item.mesh.visible = false; item.show = () => { item.mesh.visible = true; bg(item.birth(0.7)); sparkle(item, '#ffe8a0', 18, 0.2); }; return item; };
+  return { jesus, men, bread: above('bread'), cup: above('winecup'), find: name => men.find(man => man.called === name), share(art = 'bread') { play('pop'); men.forEach((man, index) => later(0.3 + index * 0.16, () => { const piece = new Actor(art, CENTRE, -1.4, { y: 2, scale: art === 'bread' ? 0.28 : 0.34, sink: 0, shadow: false }); bg(fly(piece, () => [man.p.x, 1.7, man.p.z + 0.3], 0.8, 0.6)); later(6, () => piece.remove()); })); } };
+}
+// 橄欖園：三個門徒躺下睡著
+export function oliveGarden({ men = 3, names = ['彼得', '雅各', '約翰'], sky = {}, mood } = {}) { gethsemane(sky, mood ? { mood } : {}); const jesus = lord(at(9.4, 9.2), { face: 'side', speed: 1.2, glow: 0.3 }), group = disciples(men, at(7, 5.6), { names, z: -1.3 }); return { jesus, men: group, sleep: () => group.forEach((man, index) => lieDown(man, { headLeft: index % 2 === 0 })), wake: (pose = 'down') => group.forEach(man => man.wake?.(pose)) }; }
+// 拿著火把和刀棒來的人
+export function arrestParty(count = at(4, 6), startX = at(17, 22)) { const band = ['兵丁', '長老', '第二個兵丁', '祭司長', '兵丁', '第二個兵丁'].slice(0, count).map((name, index) => cast(name, startX + index * at(0.9, 1.2), { z: -1 - index % 3 * 0.5, flip: true, label: '', speed: 1.8 })); band.forEach((person, index) => { if (index % 2 === 0) torchFor(person); else holding(person, index % 4 === 1 ? 'club' : 'spear', { dx: 0.5, dy: 0.4, scale: 0.8 }); }); return band; }
+// 公會：耶穌站在中間，不畫打人的樣子
+export function council({ mood, council: size = at(1, 3) } = {}) { councilHall({ centre: CENTRE, ...(mood ? { mood } : {}) }); const jesus = lord(at(10.2, 10.4), { name: '被綁的耶穌', z: -0.9, face: 'side', glow: 0.3 }), chief = cast('大祭司', at(13.2, 14), { z: -1.9, face: 'side', flip: true }), elders = ['長老', '文士', '祭司長'].slice(0, size).map((name, index) => cast(name, at(14.6, 15.6) + index * 1.2, { z: -2.6, face: 'sit', label: '' })), witnesses = ['作假見證的', '同伴'].map((name, index) => cast(name, at(7.8, 7) - index, { z: -1.6, label: index ? '' : '作假見證的' })); return { jesus, chief, elders, witnesses }; }
+// 大祭司的院子：火堆、彼得、使女、雞
+export function courtyard(build, { sky = SKY.deepnight } = {}) { build(sky); bonfire(at(11.4, 12), -0.9, 0.9); const peter = cast('彼得', at(9.8, 10), { z: -1.2, face: 'sit' }), maid = cast('使女', at(13.4, 14.4), { flip: true }), others = multitude(at(2, 4), at(12.4, 13.4), { z: -2.2, adultsOnly: true }), bird = new Actor('rooster', at(8, 6.6), -3.4, { scale: 0.86 }); others.look('side', true); return { peter, maid, others, bird, crow() { play('horn'); play('bird'); bird.mesh.scale.setScalar(1.3); sparkle(bird, '#ffe8a0', 16, 1); later(0.8, () => bird.mesh.scale.setScalar(1)); } }; }
+// 巡撫的衙門
+export function judgement({ mood = 'hold', crowd = at(3, 8), sky } = {}) { praetorium({ centre: CENTRE, seat: at(13.6, 14.4), mood, ...(sky ? { sky } : {}) }); const jesus = lord(at(10.4, 10.6), { name: '被綁的耶穌', glow: 0.3, face: 'side' }), pilate = cast('彼拉多', at(13.6, 14.4), { z: -2.2, face: 'down' }), chiefs = ['祭司長', '長老'].slice(0, at(1, 2)).map((name, index) => cast(name, at(8.6, 8) - index * 1.3, { z: -1.7 })), people = multitude(crowd, at(6.4, -1), { z: -0.6 }); people.look('side', false); return { jesus, pilate, chiefs, people }; }
+// 遠遠的山和木頭的十字架，上面不畫人
+export function theHill(sky = SKY.ash, { people = at(4, 9), women = 0, officer = false } = {}) { const hill = golgotha({ ...sky }), crowd = people ? multitude(people, at(7, 4), { z: -2, adultsOnly: true, spacing: at(1.5, 1.6) }) : []; crowd.look?.('up'); const watchers = ['抹大拉的馬利亞', '那個馬利亞', '撒羅米', '馬利亞'].slice(0, women).map((name, index) => cast(name, at(11.6, 13.4) + index * at(1.02, 1.5), { z: -1 - index % 2 * 0.5, face: 'up' })), captain = officer ? cast('百夫長', at(9.2, 9), { face: 'up' }) : null; return { hill, people: crowd, women: watchers, captain }; }
+// 園子裡的墳墓
+export const TOMB = () => at(12.6, 13.4);
+export function burialGarden(sky = SKY.dusk, { closed = false, mood = 'still', flowers = 0.4, centre = TOMB() } = {}) { const garden = gardenTomb({ ...sky }, { centre, mood, closed, flowers }); return garden; }
+// 站在石頭上，.up() 慢慢升到天上，看不見了
+export function riseFrom(jesus, { rock = true, base = rock ? 1.35 : 0.75, high = at(8, 6.4) } = {}) { if (rock) thing('rock:2', jesus.p.x, jesus.p.z - 0.3, { scale: 1.3 }); const lift = { k: 0 }; onUpdate(() => { jesus.p.y = base + lift.k; }); return { up: (seconds = 6) => { bg(tween(seconds, t => { lift.k = high * t; }).then(() => jesus.leave(1.2))); later(seconds * 0.6, () => play('light')); } }; }
